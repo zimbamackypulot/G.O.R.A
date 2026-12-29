@@ -116,3 +116,12 @@ Without a key the site keeps the Gmail draft buttons. The Privacy Policy wording
 - Turn on 2-Step Verification for the Gmail, Web3Forms and hosting accounts.
 - The stylist dashboard was removed. Its files are kept in `backup-admin/`. Sections above that mention `/admin` no longer apply.
 - Publish with `dotnet publish src/Gora.Web -c Release`, then upload the `wwwroot` folder from the output.
+
+## Deploy to Vercel
+
+1. In Vercel, choose **Add New → Project** and import this repository.
+2. Keep **Root Directory** as the repository root and do not override the build settings. `vercel.json` supplies them.
+3. Press **Deploy**. Later pushes to `main` deploy automatically.
+4. Send one test inquiry from the live address and check the business inbox.
+
+Vercel's free Hobby plan is for non-commercial use only; a business site needs a paid plan.

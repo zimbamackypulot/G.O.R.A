@@ -482,3 +482,11 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Gora: keep the original package flyers (the NuGet "packages" rule above would skip them)
+!src/images/packages/
+!src/images/packages/*
+# Gora: created by vercel-build.sh
+/.dotnet/
+/output/
+/dotnet-install.sh
