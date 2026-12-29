@@ -1,0 +1,38 @@
+@inject BrandOptions Brand
+@inject TimeProvider Clock
+
+<footer class="site-footer">
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <BrandLogo />
+            <p class="script">Making your special moments more beautiful</p>
+            @if (Brand.SafeFacebookUrl is { } url)
+            {
+                <a class="social" href="@url" target="_blank" rel="noopener noreferrer" aria-label="Gora Event Styling on Facebook">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8.5V6.800c0-.8.5-1 .9-1H17V2.200L14.200 2C11 2 10 4 10 6.500v2H7.500V12H10v10h4V12h2.800l.4-3.500z" /></svg>
+                </a>
+            }
+        </div>
+
+        <nav aria-label="Footer">
+            <h2>Links</h2>
+            @foreach (var (label, href) in SiteContent.Menu.Skip(1))
+            {
+                <a href="@href">@label</a>
+            }
+            <a href="privacy">Privacy Policy</a>
+        </nav>
+
+        <div>
+            <h2>Write to us</h2>
+            @if (!string.IsNullOrWhiteSpace(Brand.Email))
+            {
+                <a class="email" href="mailto:@Brand.Email">@Brand.Email</a>
+            }
+            <FacebookLink Class="footer-link" />
+        </div>
+    </div>
+
+    <p class="copyright">© @Clock.GetLocalNow().Year Gora Event Styling. All rights reserved.</p>
+    <p class="privacy-note">We use your details only to handle your inquiry and booking. Read our <a href="privacy">Privacy Policy</a>.</p>
+</footer>

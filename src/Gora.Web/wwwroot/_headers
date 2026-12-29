@@ -1,0 +1,7 @@
+# Security headers, read by Netlify and Cloudflare Pages. Other hosts need the same headers set their own way.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

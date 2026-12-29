@@ -1,0 +1,31 @@
+@inject PackageCatalog Catalog
+
+<fieldset class="packages">
+    <legend>Choose your package</legend>
+    @foreach (var package in Catalog.Packages)
+    {
+        <label class="package @(Value == package.Id ? "selected" : null)">
+            <input type="radio" name="package" value="@package.Id"
+                   checked="@(Value == package.Id)" @onchange="() => ValueChanged.InvokeAsync(package.Id)" />
+            <span class="package-name">@package.Name</span>
+            <span class="package-price">@Peso.Format(package.Price)</span>
+            <span class="package-summary">@package.Summary</span>
+            <span class="package-list">
+                @foreach (var item in package.Inclusions)
+                {
+                    <span>@item</span>
+                }
+            </span>
+            @if (PromoActive && package.IncludesFreeSpray)
+            {
+                <PromoBadge />
+            }
+        </label>
+    }
+</fieldset>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public bool PromoActive { get; set; }
+}

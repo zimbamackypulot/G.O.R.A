@@ -1,0 +1,10 @@
+@inject BrandOptions Brand
+
+@if (string.IsNullOrWhiteSpace(Brand.LogoUrl))
+{
+    <span class="logo" aria-hidden="true">GES</span>
+}
+else
+{
+    <img class="logo" src="@Brand.LogoUrl" alt="" />
+}

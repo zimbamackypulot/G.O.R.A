@@ -1,0 +1,62 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<header class="site-header">
+    <a class="brand" href="">
+        <BrandLogo />
+        <span>
+            <strong>Gora Event Styling</strong>
+            <em class="script">Your vision, Our creation</em>
+        </span>
+    </a>
+    <div class="header-actions">
+        <a class="btn btn-gold" href="book">Book now</a>
+        <button type="button" class="menu-toggle" aria-controls="site-nav" aria-expanded="@(_open ? "true" : "false")"
+                @onclick="() => _open = !_open">☰ <span class="menu-word">Menu</span></button>
+    </div>
+</header>
+
+<nav id="site-nav" class="site-nav @(_open ? "open" : null)" aria-label="Main">
+    @foreach (var (label, href) in SiteContent.Menu)
+    {
+        if (href == "services")
+        {
+            <div class="has-menu">
+                <NavLink href="@href" Match="NavLinkMatch.All" class="@(OnEventPage ? "active" : null)">@label <span aria-hidden="true">▾</span></NavLink>
+                <div class="submenu">
+                    <a href="rates">All-In Packages</a>
+                    <a href="services">Event Styling</a>
+                    @foreach (var item in SiteContent.Events)
+                    {
+                        <a href="events/@item.Slug">@item.Name</a>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <NavLink href="@href" Match="NavLinkMatch.All">@label</NavLink>
+        }
+    }
+</nav>
+
+<main class="page">@Body</main>
+
+<SiteFooter />
+
+@code {
+    private bool _open;
+
+    private bool OnEventPage => Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("events/", StringComparison.Ordinal);
+
+    protected override void OnInitialized() => Navigation.LocationChanged += CloseMenu;
+
+    private void CloseMenu(object? sender, LocationChangedEventArgs e)
+    {
+        _open = false;
+        StateHasChanged();
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= CloseMenu;
+}

@@ -1,0 +1,38 @@
+@inject PackageCatalog Catalog
+@inject PromoService Promo
+
+<div class="offer-grid">
+    @foreach (var package in Catalog.Packages)
+    {
+        <article class="card offer">
+            <PhotoSlot Name="@package.Id" Alt="@($"{package.Name} package flyer")" />
+            <h3>@package.Name</h3>
+            <p class="package-price">@Peso.Format(package.Price)</p>
+            @if (ShowInclusions)
+            {
+                <ul class="inclusions">
+                    @foreach (var item in package.Inclusions)
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>@package.Summary</p>
+            }
+            @if (_promoActive && package.IncludesFreeSpray)
+            {
+                <PromoBadge />
+            }
+        </article>
+    }
+</div>
+
+@code {
+    [Parameter] public bool ShowInclusions { get; set; }
+
+    private bool _promoActive;
+
+    protected override async Task OnInitializedAsync() => _promoActive = await Promo.IsActiveAsync();
+}

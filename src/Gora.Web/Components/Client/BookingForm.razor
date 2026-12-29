@@ -1,0 +1,155 @@
+@inject PackageCatalog Catalog
+@inject BookingService Bookings
+@inject TimeProvider Clock
+
+<EditForm EditContext="_context" OnValidSubmit="SubmitAsync" id="book" class="booking-layout">
+    <DataAnnotationsValidator />
+
+    <div class="booking-main">
+        <section class="card">
+            <PackageSelector Value="@_model.PackageId" ValueChanged="SelectPackage" PromoActive="PromoActive" />
+            <ValidationMessage For="() => _model.PackageId" />
+        </section>
+
+        <fieldset class="card">
+            <legend>Optional add-ons</legend>
+            @foreach (var addOn in Catalog.AddOns)
+            {
+                <label class="addon">
+                    <input type="checkbox" value="@addOn.Id" checked="@_model.AddOnIds.Contains(addOn.Id)"
+                           @onchange="e => ToggleAddOn(addOn.Id, e.Value is true)" />
+                    <span>@addOn.Name <small>@addOn.Category</small></span>
+                    <span>+@Peso.Format(addOn.Price)</span>
+                </label>
+            }
+        </fieldset>
+
+        <fieldset class="card fields">
+            <legend>Event details</legend>
+
+            <label>Service area
+                <InputSelect @bind-Value="_model.ServiceAreaId">
+                    <option value="">Select an area</option>
+                    @foreach (var area in ServiceArea.All)
+                    {
+                        <option value="@area.Id">@area.Name</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => _model.ServiceAreaId" />
+            </label>
+
+            <label>Event date
+                <InputDate @bind-Value="_model.EventDate" min="@Iso(FirstDate)" max="@Iso(BookingRules.LastDate)" />
+                <ValidationMessage For="() => _model.EventDate" />
+            </label>
+
+            <label>Venue type
+                <InputSelect @bind-Value="_model.VenueType">
+                    <option value="">Select a venue type</option>
+                    @foreach (var venue in VenueType.All)
+                    {
+                        <option value="@venue">@venue</option>
+                    }
+                </InputSelect>
+                <ValidationMessage For="() => _model.VenueType" />
+            </label>
+
+            <label><span>Venue address <small>(optional)</small></span>
+                <InputText @bind-Value="_model.VenueAddress" autocomplete="street-address" maxlength="200" />
+                <ValidationMessage For="() => _model.VenueAddress" />
+            </label>
+        </fieldset>
+
+        <fieldset class="card fields">
+            <legend>Your details</legend>
+
+            <label>Full name
+                <InputText @bind-Value="_model.ClientName" autocomplete="name" maxlength="80" />
+                <ValidationMessage For="() => _model.ClientName" />
+            </label>
+
+            <label>Mobile number
+                <InputText @bind-Value="_model.Phone" type="tel" maxlength="20" autocomplete="tel" placeholder="0917 123 4567" />
+                <ValidationMessage For="() => _model.Phone" />
+            </label>
+
+            <label><span>Gmail <small>(optional)</small></span>
+                <InputText @bind-Value="_model.Email" type="email" autocomplete="email" placeholder="name@gmail.com" maxlength="120" />
+                <ValidationMessage For="() => _model.Email" />
+            </label>
+
+            <label class="full"><span>Theme, colors or other notes <small>(optional)</small></span>
+                <InputTextArea @bind-Value="_model.Notes" rows="3" maxlength="600" />
+                <ValidationMessage For="() => _model.Notes" />
+            </label>
+        </fieldset>
+    </div>
+
+    <div class="booking-side">
+        <PackageEstimator PackageId="@_model.PackageId" AddOnIds="_model.AddOnIds" PromoActive="PromoActive" />
+
+        @if (_error is not null)
+        {
+            <p class="alert" role="alert">@_error</p>
+        }
+
+        <p class="pay-note"><strong>No payment needed to send a request.</strong> @SiteContent.PaymentTerms</p>
+
+        <button type="submit" class="btn btn-primary" disabled="@_saving">
+            @(_saving ? "Saving…" : "Send booking request")
+        </button>
+        <p class="privacy-note">By sending, you agree to our <a href="privacy" target="_blank">Privacy Policy</a>.</p>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter] public bool PromoActive { get; set; }
+    [Parameter] public EventCallback<Booking> OnBooked { get; set; }
+    [Parameter] public string? InitialNotes { get; set; }
+
+    private readonly BookingRequest _model = new();
+    private EditContext _context = default!;
+    private string? _error;
+    private bool _saving;
+
+    private DateOnly FirstDate => BookingRules.FirstDate(BookingRules.Today(Clock));
+
+    protected override void OnInitialized()
+    {
+        _model.Notes = InitialNotes;
+        _context = new EditContext(_model);
+    }
+
+    private static string Iso(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private void SelectPackage(string? id)
+    {
+        _model.PackageId = id;
+        _context.NotifyFieldChanged(_context.Field(nameof(BookingRequest.PackageId)));
+    }
+
+    private void ToggleAddOn(string id, bool selected)
+    {
+        if (selected) _model.AddOnIds.Add(id);
+        else _model.AddOnIds.Remove(id);
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (_saving) return;
+        _saving = true;
+        _error = null;
+        try
+        {
+            await OnBooked.InvokeAsync(await Bookings.SubmitAsync(_model));
+        }
+        catch (JSException)
+        {
+            _error = "We couldn't save your inquiry in this browser. Please message us on Facebook instead.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

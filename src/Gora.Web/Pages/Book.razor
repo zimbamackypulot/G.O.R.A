@@ -1,0 +1,37 @@
+@page "/book"
+@inject PromoService Promo
+
+<PageTitle>Book your event · Gora Event Styling</PageTitle>
+
+@if (_booking is null)
+{
+    <section class="hero">
+        <p class="eyebrow">Now accepting bookings for @BookingRules.BookingYear</p>
+        <h1>Book your event now!</h1>
+        <p class="script">Making your special moments more beautiful</p>
+        @if (_promoActive)
+        {
+            <PromoBadge />
+        }
+    </section>
+
+    <BookingForm PromoActive="_promoActive" InitialNotes="@LikedNote" OnBooked="b => _booking = b" />
+}
+else
+{
+    <BookingConfirmation Booking="_booking" OnNewInquiry="() => _booking = null" />
+}
+
+@code {
+    /// <summary>Portfolio photo the visitor chose, from "I want a setup like this".</summary>
+    [SupplyParameterFromQuery(Name = "like")] public int? Like { get; set; }
+
+    private string? LikedNote => PortfolioData.All.FirstOrDefault(w => w.Photo == Like) is { } work
+        ? $"I like your \"{work.Title}\" setup ({work.Colors})."
+        : null;
+
+    private Booking? _booking;
+    private bool _promoActive;
+
+    protected override async Task OnInitializedAsync() => _promoActive = await Promo.IsActiveAsync();
+}

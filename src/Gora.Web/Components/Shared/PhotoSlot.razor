@@ -1,0 +1,14 @@
+@* Shows wwwroot/images/{Name}.jpg, then .png; until one exists, the slot says which file to add. *@
+<figure class="photo @Class">
+    <span aria-hidden="true">Add photo: <code>images/@(Name).jpg</code></span>
+    <a href="images/@(Name).jpg" target="_blank" rel="noopener">
+    <img src="images/@(Name).jpg" alt="@Alt" loading="lazy"
+         data-fallback />
+    </a>
+</figure>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter, EditorRequired] public string Alt { get; set; } = "";
+    [Parameter] public string? Class { get; set; }
+}

@@ -1,0 +1,9 @@
+<div class="event-grid">
+    @foreach (var item in SiteContent.Events)
+    {
+        <a class="card event-card" href="events/@item.Slug">
+            <img src="images/gallery-@(item.Photos[0]).jpg" alt="@item.Name styled by Gora Event Styling" loading="lazy" />
+            <span>@item.Name</span>
+        </a>
+    }
+</div>

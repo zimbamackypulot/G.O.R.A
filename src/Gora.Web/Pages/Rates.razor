@@ -1,0 +1,20 @@
+@page "/rates"
+@inject Gora.Web.Services.InquirySender Sender
+
+<PageTitle>Rates &amp; Scheduling · Gora Event Styling</PageTitle>
+
+<h1 class="page-title">Rates &amp; Scheduling</h1>
+<PackageCards ShowInclusions="true" />
+
+<section class="card landing-section centered">
+    <h2>How to schedule</h2>
+    <p>Bookings are open for @BookingRules.BookingYear. Please book at least @BookingRules.MinimumLeadDays days ahead.</p>
+    <ol class="steps">
+        <li>Send a booking request with your package, date and venue.</li>
+        <li>@(Sender.Enabled ? "Your request reaches us automatically." : "Send us the summary by Gmail or Facebook.")</li>
+        <li>We confirm availability and agree on your design.</li>
+        <li>Pay the downpayment to reserve your date.</li>
+        <li>We set up on your event day, then you pay the balance.</li>
+    </ol>
+    <a class="btn btn-primary" href="book">Book your event now!</a>
+</section>

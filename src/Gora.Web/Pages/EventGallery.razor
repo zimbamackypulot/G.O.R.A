@@ -1,0 +1,21 @@
+@page "/events/{Slug}"
+
+@if (Current is { } item)
+{
+    <PageTitle>@item.Name · Gora Event Styling</PageTitle>
+
+    <h1 class="page-title">@item.Name</h1>
+    <Gallery @key="item.Slug" Photos="item.Photos" Class="few" />
+    <p class="more"><a class="btn btn-primary" href="book">Book your event now!</a> <a class="btn" href="services">All services</a></p>
+}
+else
+{
+    <h1 class="page-title">Page not found</h1>
+    <p class="centered"><a href="services">See our services</a></p>
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+
+    private EventType? Current => SiteContent.Events.FirstOrDefault(e => e.Slug == Slug);
+}

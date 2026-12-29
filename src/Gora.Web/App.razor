@@ -1,0 +1,15 @@
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(ClientLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Not found · Gora Event Styling</PageTitle>
+        <LayoutView Layout="@typeof(ClientLayout)">
+            <section class="card not-found">
+                <h1>Page not found</h1>
+                <p><a href="">Back to home</a></p>
+            </section>
+        </LayoutView>
+    </NotFound>
+</Router>

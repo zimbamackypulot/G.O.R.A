@@ -1,0 +1,112 @@
+@inject IJSRuntime JS
+@inject BrandOptions Brand
+@inject InquirySender Sender
+
+<section class="card confirmation">
+    <h1 tabindex="-1" @ref="_heading">@(_sent == true ? "Request sent!" : "Almost done!")</h1>
+    <p>Your inquiry <strong data-testid="reference">@Booking.Reference</strong> is saved as <StatusBadge Status="Booking.Status" />.</p>
+    @if (_sending)
+    {
+        <p class="alert" role="status">Sending your request…</p>
+    }
+    else if (_sent == true)
+    {
+        <p class="alert success" role="status"><strong>We received your request.</strong> We'll contact you to confirm it. Your date is not reserved until we confirm and receive your downpayment.</p>
+    }
+    else
+    {
+        @if (_sent == false)
+        {
+            <p class="alert" role="alert">We couldn't send it automatically. Please use one of the options below.</p>
+        }
+        <p><strong>One more step: send it to us by Gmail or Facebook.</strong> Your date is not reserved until we confirm and receive your downpayment.</p>
+    }
+    <p>@SiteContent.PaymentTerms</p>
+
+    <pre data-testid="summary">@Summary</pre>
+
+    @if (!_sending && _sent != true)
+    {
+    <div class="channels">
+        @if (!string.IsNullOrWhiteSpace(Brand.Email))
+        {
+            <div>
+                <h2>Gmail</h2>
+                <p>Your details are already filled in. Just press Send.</p>
+                <a class="btn btn-primary" href="@GmailUrl" target="_blank" rel="noopener noreferrer">Send via Gmail</a>
+                <a class="small-link" href="@MailtoUrl">Use my phone's email app</a>
+            </div>
+        }
+        <div>
+            <h2>Facebook</h2>
+            <p>Copy the summary, then paste it in your message.</p>
+            <button type="button" class="btn" @onclick="CopyAsync">@_copyLabel</button>
+            <FacebookLink Class="btn btn-gold" />
+        </div>
+    </div>
+
+    }
+
+    <p class="more"><button type="button" class="btn btn-small" @onclick="OnNewInquiry">New inquiry</button></p>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Booking Booking { get; set; } = default!;
+    [Parameter] public EventCallback OnNewInquiry { get; set; }
+
+    private ElementReference _heading;
+    private string _copyLabel = "Copy summary";
+    private bool _sending;
+    private bool? _sent; // null: automatic sending was not attempted
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Sender.Enabled) return;
+        _sending = true;
+        _sent = await Sender.SendAsync(Subject, Booking.ClientName, Booking.Email, Summary);
+        _sending = false;
+    }
+
+    private string Summary => string.Join('\n', new[]
+    {
+        $"Gora Event Styling inquiry {Booking.Reference}",
+        $"Name: {Booking.ClientName}",
+        $"Mobile: {Booking.Phone}",
+        Booking.Email is null ? null : $"Email: {Booking.Email}",
+        $"Date: {Booking.EventDate.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture)}",
+        $"Area: {ServiceArea.NameOf(Booking.ServiceAreaId)}",
+        $"Venue: {Booking.VenueType}" + (string.IsNullOrEmpty(Booking.VenueAddress) ? "" : $", {Booking.VenueAddress}"),
+        $"Package: {Booking.PackageName} ({Peso.Format(Booking.PackagePrice)})",
+        Booking.AddOns.Count == 0 ? null : "Add-ons: " + string.Join(", ", Booking.AddOns.Select(a => $"{a.Name} ({Peso.Format(a.Price)})")),
+        Booking.FreeSprayIncluded ? PackageCatalog.PromoLabel : null,
+        $"Estimated total: {Peso.Format(Booking.EstimatedTotal)}",
+        string.IsNullOrEmpty(Booking.ClientNotes) ? null : $"Notes: {Booking.ClientNotes}"
+    }.Where(line => line is not null));
+
+    private string Subject => $"Booking request {Booking.Reference}: {Booking.ClientName}";
+
+    // Opens a prefilled draft; the client still presses Send themselves.
+    private string GmailUrl =>
+        $"https://mail.google.com/mail/?view=cm&fs=1&to={Uri.EscapeDataString(Brand.Email!)}&su={Uri.EscapeDataString(Subject)}&body={Uri.EscapeDataString(Summary)}";
+
+    private string MailtoUrl =>
+        $"mailto:{Brand.Email}?subject={Uri.EscapeDataString(Subject)}&body={Uri.EscapeDataString(Summary.Replace("\n", "\r\n"))}";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await _heading.FocusAsync();
+    }
+
+    private async Task CopyAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", Summary);
+            _copyLabel = "Copied!";
+        }
+        catch (JSException)
+        {
+            _copyLabel = "Copy failed: select the text instead";
+        }
+    }
+}

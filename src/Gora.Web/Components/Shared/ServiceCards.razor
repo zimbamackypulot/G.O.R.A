@@ -1,0 +1,6 @@
+<ul class="services">
+    @foreach (var (name, blurb) in SiteContent.Services)
+    {
+        <li class="card">@name <small>@blurb</small></li>
+    }
+</ul>

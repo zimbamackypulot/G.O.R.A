@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <!-- Only the listed sources may run or receive data. Add a host here before using a new outside service. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.web3forms.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gora Event Styling</title>
+    <base href="/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="icon" type="image/png" href="logo.png" />
+</head>
+
+<body>
+    <div id="app">
+        <!-- Shown instantly while the app downloads, then replaced by it.
+             Keep in step with Layout/ClientLayout.razor, Components/Shared/SiteContent.cs and the hero in Pages/Landing.razor. -->
+        <header class="site-header">
+            <a class="brand" href="">
+                <img class="logo" src="logo.png" alt="" />
+                <span>
+                    <strong>Gora Event Styling</strong>
+                    <em class="script">Your vision, Our creation</em>
+                </span>
+            </a>
+            <div class="header-actions"><a class="btn btn-gold" href="book">Book now</a></div>
+        </header>
+        <nav class="site-nav" aria-label="Main">
+            <a href="">Home</a>
+            <a href="rates">Rates &amp; Scheduling</a>
+            <a href="services">Services</a>
+            <a href="portfolio">Portfolio</a>
+            <a href="testimonials">Testimonials</a>
+            <a href="about">About</a>
+            <a href="contact">Contact</a>
+            <a href="faqs">FAQs</a>
+        </nav>
+        <div class="page">
+            <div id="shell-hero">
+            <img class="cover" src="images/cover.jpg" alt="Gora Event Styling" />
+            <section class="landing-hero">
+                <div>
+                    <p class="eyebrow">Now accepting bookings for 2027</p>
+                    <h1>Your vision, Our creation</h1>
+                    <p class="script">Making your special moments more beautiful</p>
+                    <div class="actions">
+                        <a class="btn btn-primary" href="book">Book your event now!</a>
+                        <a class="btn btn-gold" href="https://www.facebook.com/profile.php?id=61571125044496" target="_blank" rel="noopener noreferrer">Message us on Facebook</a>
+                    </div>
+                </div>
+                <figure class="photo hero-photo"><img src="images/hero.jpg" alt="Balloon and flower arrangement" /></figure>
+            </section>
+            </div>
+        </div>
+    </div>
+    <script src="js/shell.js"></script>
+
+    <div id="blazor-error-ui">
+        Something went wrong.
+        <a href="" class="reload">Reload</a>
+    </div>
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+
+</html>

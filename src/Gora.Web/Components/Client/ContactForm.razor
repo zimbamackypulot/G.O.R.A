@@ -1,0 +1,116 @@
+@using System.ComponentModel.DataAnnotations
+@inject BrandOptions Brand
+@inject IJSRuntime JS
+@inject InquirySender Sender
+
+<section class="card get-in-touch">
+    <h2>Get in touch</h2>
+
+    <EditForm Model="_model" OnValidSubmit="SendAsync">
+        <DataAnnotationsValidator />
+
+        <label><span class="sr-only">Your name</span>
+            <InputText @bind-Value="_model.Name" placeholder="Your name" autocomplete="name" maxlength="80" />
+            <ValidationMessage For="() => _model.Name" />
+        </label>
+        <label><span class="sr-only">Email</span>
+            <InputText @bind-Value="_model.Email" type="email" placeholder="Gmail address" autocomplete="email" maxlength="120" />
+            <ValidationMessage For="() => _model.Email" />
+        </label>
+        <label><span class="sr-only">Contact number</span>
+            <InputText @bind-Value="_model.Phone" type="tel" placeholder="Contact number" autocomplete="tel" maxlength="20" />
+            <ValidationMessage For="() => _model.Phone" />
+        </label>
+        <label>Choose event
+            <InputSelect @bind-Value="_model.Event">
+                @foreach (var option in EventOptions)
+                {
+                    <option value="@option">@option</option>
+                }
+            </InputSelect>
+        </label>
+        <label><span class="sr-only">About your event</span>
+            <InputTextArea @bind-Value="_model.Message" rows="4" maxlength="800" placeholder="Tell us about your event (date, venue, guest count)" />
+            <ValidationMessage For="() => _model.Message" />
+        </label>
+
+        @* Hidden from people; bots that fill every box give themselves away. *@
+        <input type="checkbox" class="trap" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" @bind="_model.Bot" />
+
+        <p class="privacy-note">By sending, you agree to our <a href="privacy">Privacy Policy</a>.</p>
+        <button type="submit" class="btn btn-primary" disabled="@_sending">@(_sending ? "Sending…" : "Send")</button>
+    </EditForm>
+
+    @if (_sent)
+    {
+        <p class="alert success" role="status">Sent! We received your message and will reply by email or text.</p>
+    }
+
+    @if (_gmailUrl is not null)
+    {
+        <p class="alert" role="status">
+            Almost done: press <strong>Send</strong> in the email that opens. Nothing is sent until you do.<br />
+            Did it not open? <a href="@_gmailUrl" target="_blank" rel="noopener noreferrer">Open Gmail</a> or
+            <a href="@_mailtoUrl">use your email app</a>.
+        </p>
+    }
+</section>
+
+@code {
+    private static readonly string[] EventOptions = [.. SiteContent.Events.Select(e => e.Name), "Other"];
+
+    private readonly Inquiry _model = new() { Event = EventOptions[0] };
+    private string? _gmailUrl;
+    private string? _mailtoUrl;
+    private bool _sending;
+    private bool _sent;
+
+    private async Task SendAsync()
+    {
+        if (_sending || _model.Bot) return;
+        _sent = false;
+        _gmailUrl = null;
+
+        var title = $"{_model.Event} inquiry from {_model.Name.Trim()}";
+        var subject = Uri.EscapeDataString(title);
+        var body = string.Join("\r\n",
+            $"Name: {_model.Name.Trim()}", $"Email: {_model.Email.Trim()}", $"Contact number: {_model.Phone.Trim()}",
+            $"Event: {_model.Event}", "", _model.Message.Trim());
+
+        if (Sender.Enabled)
+        {
+            _sending = true;
+            _sent = await Sender.SendAsync(title, _model.Name.Trim(), _model.Email, body);
+            _sending = false;
+            if (_sent)
+            {
+                _model.Message = "";
+                return;
+            }
+        }
+
+        // No key yet, or sending failed: hand the visitor a ready draft instead.
+        _gmailUrl = $"https://mail.google.com/mail/?view=cm&fs=1&to={Uri.EscapeDataString(Brand.Email!)}&su={subject}&body={Uri.EscapeDataString(body)}";
+        _mailtoUrl = $"mailto:{Brand.Email}?subject={subject}&body={Uri.EscapeDataString(body)}";
+
+        await JS.InvokeVoidAsync("open", _gmailUrl, "_blank", "noopener");
+    }
+
+    private sealed class Inquiry
+    {
+        [Required(ErrorMessage = "Please enter your name."), StringLength(80), PersonName]
+        public string Name { get; set; } = "";
+
+        [Required(ErrorMessage = "Please enter your Gmail address."), Gmail, StringLength(120)]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "Please enter your contact number."), PhilippineMobile]
+        public string Phone { get; set; } = "";
+
+        public string Event { get; set; } = "";
+        public bool Bot { get; set; }
+
+        [Required(ErrorMessage = "Tell us a little about your event."), StringLength(800, ErrorMessage = "Please keep it under 800 characters.")]
+        public string Message { get; set; } = "";
+    }
+}

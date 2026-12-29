@@ -1,0 +1,26 @@
+:root {
+    /* Brand palette, taken from the cover banner and package flyers */
+    --maroon: #8B0000;
+    --maroon-dark: #6A0000;
+    --wine: #4E0A0E;
+    --gold: #C9A14A;
+    --gold-accent: #D4AF37;
+    --gold-soft: #EBD9AE;
+    --blush: #FCEEEE;
+    --rose: #EFC7C7;
+    --cream: #FFFAF6;
+    --white: #FFFFFF;
+
+    /* Neutrals. Gold is too light for text on white, so text uses these. */
+    --ink: #2B1B1B;
+    --ink-soft: #6B5757;
+    --line: #EFDFDA;
+
+    --font-heading: "Playfair Display", Georgia, serif;
+    --font-script: "Great Vibes", "Segoe Script", cursive;
+    --font-ui: Inter, "Segoe UI", system-ui, sans-serif;
+
+    --radius: 16px;
+    --shadow: 0 8px 30px rgba(110, 20, 20, .07);
+    --shadow-up: 0 16px 40px rgba(110, 20, 20, .16);
+}

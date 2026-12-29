@@ -1,0 +1,14 @@
+@inject BrandOptions Brand
+
+@if (Brand.SafeFacebookUrl is { } url)
+{
+    <a class="@Class" href="@url" target="_blank" rel="noopener noreferrer">Message us on Facebook</a>
+}
+else
+{
+    <span class="@Class is-disabled" title="Set Brand:FacebookUrl in wwwroot/appsettings.json">Message us on Facebook</span>
+}
+
+@code {
+    [Parameter] public string Class { get; set; } = "btn";
+}

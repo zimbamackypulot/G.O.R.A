@@ -1,0 +1,35 @@
+@inject PricingService Pricing
+
+<aside class="card estimator" aria-live="polite">
+    <h2>Your estimate</h2>
+
+    @if (Current.Package is { } package)
+    {
+        <dl>
+            <div><dt>@package.Name</dt><dd>@Peso.Format(package.Price)</dd></div>
+            @foreach (var addOn in Current.AddOns)
+            {
+                <div><dt>@addOn.Name</dt><dd>@Peso.Format(addOn.Price)</dd></div>
+            }
+            @if (Current.FreeSprayIncluded)
+            {
+                <div class="free"><dt>Balloon Brightener Spray</dt><dd>FREE</dd></div>
+            }
+        </dl>
+    }
+    else
+    {
+        <p>Pick a package to see your total.</p>
+    }
+
+    <p class="total"><span>Estimated total</span> <strong data-testid="estimate-total">@Peso.Format(Current.Total)</strong></p>
+    <p class="hint">An estimate only. The final quote depends on theme and venue.</p>
+</aside>
+
+@code {
+    [Parameter] public string? PackageId { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyCollection<string> AddOnIds { get; set; } = [];
+    [Parameter] public bool PromoActive { get; set; }
+
+    private Estimate Current => Pricing.Calculate(PackageId, AddOnIds, PromoActive);
+}

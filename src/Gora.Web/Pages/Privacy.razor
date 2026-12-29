@@ -1,0 +1,66 @@
+@page "/privacy"
+@inject BrandOptions Brand
+@inject InquirySender Sender
+
+<PageTitle>Privacy Policy · Gora Event Styling</PageTitle>
+
+<h1 class="page-title">Privacy Policy</h1>
+<article class="card policy">
+    <p><small>Last updated: December 29, 2026</small></p>
+    <p>Gora Event Styling, based in Norzagaray, Bulacan, respects your privacy and handles your personal
+       information in line with the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
+
+    <h2>What we ask for</h2>
+    <ul>
+        <li><strong>Booking form:</strong> your name, mobile number, email (optional), event date, service area, venue, chosen package and add-ons, and notes.</li>
+        <li><strong>Get in touch form:</strong> your name, email, contact number, type of event and message.</li>
+    </ul>
+
+    <h2>How your details reach us</h2>
+    @if (Sender.Enabled)
+    {
+        <p>When you press send, this website passes your details to Web3Forms, a form delivery service, which
+           emails them to us. Web3Forms processes and stores submissions on servers in the United States, by
+           default for up to three years, and may record your IP address and browser details. See the
+           <a href="https://web3forms.com/privacy" target="_blank" rel="noopener noreferrer">Web3Forms privacy policy</a>.
+           A copy of your booking request is also saved in your own browser.</p>
+    }
+    else
+    {
+        <p>This website does not send your details to us by itself. A booking request is saved in your own browser,
+           on your device. We receive it only when you send it to us through Gmail or Facebook. The Get in touch
+           form prepares an email for you to send.</p>
+    }
+
+    <h2>How we use them</h2>
+    <p>We use what you send only to reply to you, prepare your design, arrange your booking and payment, and keep
+       records of it. We do not sell your information. We share it only when needed to carry out your booking
+       or when the law requires it.</p>
+
+    <h2>How long we keep them</h2>
+    <p>We keep your messages only as long as we need them for your booking and our records. Details saved in
+       your browser stay on your device until you clear this site's data.</p>
+
+    <h2>Other services</h2>
+    <p>Gmail (Google) and Facebook (Meta) handle what you send through them under their own privacy policies.
+       This website loads its fonts from Google Fonts, so Google receives technical information such as your IP
+       address. The website itself does not use advertising or analytics cookies.</p>
+
+    <h2>Photos</h2>
+    <p>Our website shows photos of setups we have styled and reviews from clients. If you or your child appear
+       and you want a photo or review removed, message us and we will take it down.</p>
+
+    <h2>Your rights</h2>
+    <p>You may ask to see, correct or delete your personal information, or object to how we use it. You may also
+       file a complaint with the National Privacy Commission.</p>
+
+    <h2>Contact us</h2>
+    <p>
+        @if (!string.IsNullOrWhiteSpace(Brand.Email))
+        {
+            <a href="mailto:@Brand.Email">@Brand.Email</a>
+            <br />
+        }
+        <FacebookLink Class="footer-link" />
+    </p>
+</article>

@@ -1,0 +1,26 @@
+@page "/testimonials"
+
+<PageTitle>Testimonials · Gora Event Styling</PageTitle>
+
+<h1 class="page-title">Testimonials</h1>
+<p class="centered">What our clients say on Facebook. Tap a review to see it larger.</p>
+
+<div class="reviews">
+    @foreach (var (file, name) in Reviews)
+    {
+        <a class="card review" href="images/@file" target="_blank" rel="noopener">
+            <img src="images/@file" alt="Facebook recommendation from @name" />
+        </a>
+    }
+</div>
+
+<p class="more"><a class="btn btn-primary" href="book">Book your event now!</a></p>
+
+@code {
+    // Screenshots of client posts. Add a line for each new one.
+    private static readonly (string File, string Name)[] Reviews =
+    [
+        ("testimonial-1.png", "Angel Blazo"),
+        ("testimonial-2.png", "Kharla Mhae Biliran Sotelo")
+    ];
+}

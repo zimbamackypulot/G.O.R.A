@@ -1,0 +1,81 @@
+<div class="gallery @Class">
+    @foreach (var work in Items)
+    {
+        var caption = Captions is null ? null : Captions[Items.ToList().IndexOf(work)];
+        <button type="button" class="@(caption is null ? "photo thumb" : "concept")" @key="work.Photo" aria-label="@($"View details: {work.Title}")" @onclick="() => _open = work">
+            <img src="images/gallery-@(work.Photo).jpg" alt="@($"{work.Title}, {work.Event.ToLowerInvariant()} setup")" loading="lazy" />
+            @if (caption is not null)
+            {
+                <span>@caption</span>
+            }
+        </button>
+    }
+</div>
+
+@if (_open is { } current)
+{
+    <div class="backdrop" @onclick="Close"></div>
+    <div class="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title" tabindex="-1" @ref="_panel" @onkeydown="HandleKey">
+        <img src="images/gallery-@(current.Photo).jpg" alt="@current.Title" />
+        <div class="viewer-info">
+            <button type="button" class="btn btn-small viewer-close" @onclick="Close">Close ✕</button>
+            <h2 id="viewer-title">@current.Title</h2>
+            <dl>
+                <div><dt>Event</dt><dd>@current.Event</dd></div>
+                <div><dt>Colors</dt><dd>@current.Colors</dd></div>
+                <div><dt>Setup</dt><dd>@current.Features</dd></div>
+            </dl>
+            <a class="btn btn-primary" href="book?like=@current.Photo">I want a setup like this</a>
+            @if (Items.Count > 1)
+            {
+                <div class="viewer-nav">
+                    <button type="button" class="btn btn-small" @onclick="() => Step(-1)">‹ Previous</button>
+                    <button type="button" class="btn btn-small" @onclick="() => Step(1)">Next ›</button>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    /// <summary>Which photos to show, in order. Leave empty for the whole portfolio.</summary>
+    [Parameter] public int[]? Photos { get; set; }
+    [Parameter] public string? Class { get; set; }
+    /// <summary>Optional label under each photo, in the same order as Photos.</summary>
+    [Parameter] public string[]? Captions { get; set; }
+
+    private IReadOnlyList<Work> Items = [];
+    private Work? _open;
+    private Work? _focused;
+    private ElementReference _panel;
+
+    protected override void OnParametersSet()
+    {
+        Items = Photos is null
+            ? PortfolioData.All
+            : Photos.Select(n => PortfolioData.All.First(w => w.Photo == n)).ToList();
+        if (_open is not null && !Items.Contains(_open)) _open = null;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Focus the viewer once when it opens, so Escape and the arrow keys work.
+        if (_open is not null && _focused is null) await _panel.FocusAsync();
+        _focused = _open;
+    }
+
+    private void Close() => _open = null;
+
+    private void Step(int by)
+    {
+        var index = Items.ToList().IndexOf(_open!);
+        _open = Items[(index + by + Items.Count) % Items.Count];
+    }
+
+    private void HandleKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") Close();
+        else if (e.Key == "ArrowLeft") Step(-1);
+        else if (e.Key == "ArrowRight") Step(1);
+    }
+}

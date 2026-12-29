@@ -1,0 +1,33 @@
+@page "/faqs"
+@inject Gora.Web.Services.InquirySender Sender
+@inject PackageCatalog Catalog
+
+<PageTitle>FAQs · Gora Event Styling</PageTitle>
+
+<h1 class="page-title">Frequently asked questions</h1>
+<div class="faqs">
+    <details class="card">
+        <summary>How much are your packages?</summary>
+        <p>@string.Join(", ", Catalog.Packages.Select(p => $"{p.Name}: {Peso.Format(p.Price)}")). See <a href="rates">Rates &amp; Scheduling</a> for what's included.</p>
+    </details>
+    <details class="card">
+        <summary>Which areas do you serve?</summary>
+        <p>@string.Join(", ", ServiceArea.All.Select(a => a.Name)).</p>
+    </details>
+    <details class="card">
+        <summary>How do I book?</summary>
+        <p>Fill in the <a href="book">booking form</a>, @(Sender.Enabled ? "and it is sent to us automatically." : "then send us the summary by Gmail or Facebook.") Your date is reserved once we confirm and receive your downpayment.</p>
+    </details>
+    <details class="card">
+        <summary>When do I pay?</summary>
+        <p>@SiteContent.PaymentTerms Message us on Facebook for the downpayment amount.</p>
+    </details>
+    <details class="card">
+        <summary>How early should I book?</summary>
+        <p>At least @BookingRules.MinimumLeadDays days before your event. We are accepting bookings for @BookingRules.BookingYear.</p>
+    </details>
+    <details class="card">
+        <summary>How long can the styro name be?</summary>
+        <p>Up to 5 letters on GES 1, and up to 6 letters on GES 2 and GES 3.</p>
+    </details>
+</div>

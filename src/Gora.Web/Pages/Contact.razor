@@ -1,0 +1,40 @@
+@page "/contact"
+@inject BrandOptions Brand
+
+<PageTitle>Contact · Gora Event Styling</PageTitle>
+
+<h1 class="page-title">Contact us</h1>
+<section class="card centered">
+    <p>Message us on Facebook or email us for questions, quotes and date availability.</p>
+    <FacebookLink Class="btn btn-gold" />
+    @if (!string.IsNullOrWhiteSpace(Brand.Email))
+    {
+        <h2>Email</h2>
+        <p><a href="mailto:@Brand.Email">@Brand.Email</a></p>
+    }
+    <h2>Service areas</h2>
+    <p>@string.Join(" · ", ServiceArea.All.Select(a => a.Name))</p>
+    <a class="btn btn-primary" href="book">Book your event now!</a>
+</section>
+
+@if (!string.IsNullOrWhiteSpace(Brand.Email))
+{
+    <div class="landing-section">
+        <ContactForm />
+    </div>
+}
+
+<section class="landing-section centered">
+    <h2 class="big-heading">We can't wait to hear from you</h2>
+    <ul class="stats">
+        @foreach (var (value, label, icon) in Highlights.All)
+        {
+            <li>
+                <span class="stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">@((MarkupString)icon)</svg>
+                </span>
+                <span><strong>@value</strong><em>@label</em></span>
+            </li>
+        }
+    </ul>
+</section>

@@ -1,0 +1,35 @@
+@page "/"
+
+<PageTitle>Gora Event Styling · Your vision, Our creation</PageTitle>
+
+<img class="cover" src="images/cover.jpg" alt="Gora Event Styling: making your special moments more beautiful" />
+
+<section class="landing-hero">
+    <div>
+        <p class="eyebrow">Now accepting bookings for @BookingRules.BookingYear</p>
+        <h1>Your vision, Our creation</h1>
+        <p class="script">Making your special moments more beautiful</p>
+        <div class="actions">
+            <a class="btn btn-primary" href="book">Book your event now!</a>
+            <FacebookLink Class="btn btn-gold" />
+        </div>
+    </div>
+    <PhotoSlot Name="hero" Alt="Balloon and flower arrangement" Class="hero-photo" />
+</section>
+
+<section class="landing-section">
+    <h2>Our services</h2>
+    <ServiceCards />
+</section>
+
+<section class="landing-section">
+    <h2>Packages</h2>
+    <PackageCards />
+    <p class="more"><a class="btn" href="rates">See rates and scheduling</a></p>
+</section>
+
+<section class="landing-section">
+    <h2>Recent work</h2>
+    <Gallery Photos="[1, 2, 3, 4, 5]" />
+    <p class="more"><a class="btn" href="portfolio">View full portfolio</a></p>
+</section>
